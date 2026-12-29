@@ -1,0 +1,43 @@
+[
+  {
+    "id": "inspection",
+    "keywords": [
+      "inspection fee",
+      "visit fee",
+      "visiting charge",
+      "diagnostic fee",
+      "service visit",
+      "जाँच शुल्क",
+      "विजिट चार्ज",
+      "visit charge",
+      "visit ka charge"
+    ],
+    "answer": "The mock price list has a ₹299 inspection fee. Repair and parts costs are quoted after inspection.",
+    "answer_hi": "मॉक मूल्य सूची में जाँच शुल्क ₹299 है। मरम्मत और पुर्ज़ों की कीमत जाँच के बाद बताई जाती है।"
+  },
+  {
+    "id": "payment",
+    "keywords": [
+      "payment method",
+      "accept upi",
+      "pay by upi",
+      "cash or upi",
+      "कैसे भुगतान",
+      "यूपीआई",
+      "upi se"
+    ],
+    "answer": "The mock service accepts cash or UPI after the visit.",
+    "answer_hi": "मॉक सेवा विज़िट के बाद नकद या यूपीआई स्वीकार करती है।"
+  },
+  {
+    "id": "warranty",
+    "keywords": [
+      "service warranty",
+      "warranty period",
+      "काम की वारंटी",
+      "kitni warranty"
+    ],
+    "answer": "The mock service includes a 30-day workmanship warranty.",
+    "answer_hi": "मॉक सेवा में काम पर 30 दिन की वारंटी है।"
+  }
+]
