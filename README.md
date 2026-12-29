@@ -25,6 +25,8 @@ The offline parser recognizes the bundled bilingual examples and common phrases.
 
 ## Workflow and data
 
+The interface uses graphite and steel surfaces with safety amber for actions. The Barlow Condensed and IBM Plex Sans fonts and Lucide icons are bundled for offline use. Their license notices are in [the asset directory](dispatch/assets).
+
 See the [agent flow](docs/flow.md), [integration design](docs/integration.md), and [training samples](data/training.jsonl). LangGraph routes typed state through three agents and a human handoff. LangChain handles model prompting and validates structured extraction against the `Details` schema. The FAQ retriever ranks matching phrases in a small set of authored documents and returns the source ID. General repair quotes go to dispatch.
 
 PostgreSQL stores customers, technicians, visits, the waiting list, call outcomes and the final schedule. These records use joins and transactional updates. A composite primary key on technician, date and slot prevents double booking, and the unique visit ID prevents duplicate assignments. Cancels, moves, and any replacement booking commit together. Calls use a unique run ID to make retries safe.

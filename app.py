@@ -11,6 +11,7 @@ from dispatch.domain import SLOT_IDS, SLOTS, TECHNICIANS, tomorrow
 from dispatch.intelligence import key_available
 from dispatch.scenarios import DEMO
 from dispatch.store import HUMAN_FILTER, SCHEDULE_SQL, Store
+from dispatch.theme import appliance_icon, asset_styles, icon
 from dispatch.workflow import build_workflow, run_call
 
 ROOT = Path(__file__).resolve().parent
@@ -57,40 +58,51 @@ def pill(value):
     return f'<span class="dispatch-pill {status_tone(value)}">{escape(outcome_label(value))}</span>'
 
 
-def section_heading(title, description):
-    st.html(f'<header class="dispatch-card"><h2>{escape(title)}</h2><p>{escape(description)}</p></header>')
+def section_heading(title, description, symbol):
+    st.html(f"""
+    <header class="dispatch-card">
+      <span class="dispatch-heading-icon">{icon(symbol)}</span>
+      <div><h2>{escape(title)}</h2><p>{escape(description)}</p></div>
+    </header>
+    """)
 
 
 def top_bar(service_date, store_mode, schedule, waitlist, handoffs, audit_ready):
     service_day = calendar_date.fromisoformat(service_date).strftime("%A, %d %B")
     st.html(f"""
     <header class="dispatch-header">
-      <div>
-        <h1>Repair Dispatch</h1>
-        <p class="dispatch-lede">Simulate customer calls and organize tomorrow’s appliance repair visits.</p>
+      <div class="dispatch-brand">
+        <span class="dispatch-brand-icon">{icon("wrench")}</span>
+        <div>
+          <h1>Repair Dispatch</h1>
+          <p class="dispatch-lede">Simulate customer calls and organize tomorrow’s appliance repair visits.</p>
+        </div>
       </div>
       <div class="dispatch-service">
-        <span>Tomorrow’s service date</span>
-        <time datetime="{service_date}">{service_day}</time>
-        <small>Mock data · {escape(store_mode)}</small>
+        {icon("calendar-clock")}
+        <div>
+          <span>Tomorrow’s service date</span>
+          <time datetime="{service_date}">{service_day}</time>
+          <small>Mock data · {escape(store_mode)}</small>
+        </div>
       </div>
     </header>
     """)
-    metrics = {
-        "Scheduled visits": len(schedule),
-        "Confirmed or moved": sum(row["status"] in {"confirmed", "rescheduled"} for row in schedule),
-        "Waiting for a slot": sum(row["promoted_visit_id"] is None for row in waitlist),
-        "Human review": len(handoffs) if audit_ready else "Unavailable",
-    }
+    metrics = (
+        ("Scheduled visits", len(schedule), "calendar-days"),
+        ("Confirmed or moved", sum(row["status"] in {"confirmed", "rescheduled"} for row in schedule), "calendar-check"),
+        ("Waiting for a slot", sum(row["promoted_visit_id"] is None for row in waitlist), "timer"),
+        ("Human review", len(handoffs) if audit_ready else "Unavailable", "shield-alert"),
+    )
     cards = "".join(
         f'<div class="{("dispatch-metric-review" if name == "Human review" and handoffs else "")}">'
-        f"<dt>{name}</dt><dd>{value}</dd></div>" for name, value in metrics.items()
+        f"<dt>{icon(symbol)}{name}</dt><dd>{value}</dd></div>" for name, value, symbol in metrics
     )
     st.html(f'<dl class="dispatch-metrics">{cards}</dl>')
 
 
 def call_setup(store, service_date, names):
-    section_heading("Set up a call", "Pick a scenario or edit the customer’s response.")
+    section_heading("Set up a call", "Pick a scenario or edit the customer’s response.", "phone-call")
     scenario_field, visit_field = st.columns(2, gap="small")
     with scenario_field:
         preset = st.selectbox("Scenario", DEMO, format_func=lambda case: case.name)
@@ -107,7 +119,7 @@ def call_setup(store, service_date, names):
     status = "opted_out" if visit["do_not_call"] else visit["status"]
     st.html(f"""
     <div class="dispatch-visit">
-      <span>{escape(description)}</span>
+      <span class="dispatch-appliance">{appliance_icon(visit["appliance"])}{escape(description)}</span>
       {pill(status)}
     </div>
     """)
@@ -173,7 +185,7 @@ def extracted_details(details):
 
 
 def call_outcome(names):
-    section_heading("Call outcome", "See the latest decision and what the agent collected.")
+    section_heading("Call outcome", "See the latest decision and what the agent collected.", "workflow")
     result = st.session_state.get("last_call")
     if not result:
         st.html("""
@@ -224,37 +236,44 @@ def technician_card(name, appointments):
     rows = []
     for slot, window in enumerate(SLOTS):
         row = appointments.get(slot)
+        appliance = (
+            f'<small class="dispatch-appliance">{appliance_icon(row["appliance"])}{escape(row["appliance"])}</small>'
+            if row else ""
+        )
         rows.append(f"""
         <li class="dispatch-slot">
           <div>
             <small class="dispatch-slot-time">{window}</small>
             <p>{escape(row["customer"]) if row else "Open slot"}</p>
-            {f'<small>{escape(row["appliance"])}</small>' if row else ""}
+            {appliance}
           </div>
           {pill(row["status"] if row else "available")}
         </li>
         """)
     return f"""
     <section class="dispatch-technician">
-      <header><h3>{escape(name)}</h3><span>{len(appointments)} of {len(SLOTS)} slots booked</span></header>
+      <header>
+        {icon("user-round-cog")}
+        <div><h3>{escape(name)}</h3><span>{len(appointments)} of {len(SLOTS)} slots booked</span></div>
+      </header>
       <ol>{''.join(rows)}</ol>
     </section>
     """
 
 
 def schedule_view(schedule, waitlist):
-    section_heading("Tomorrow by technician", "Compare booked visits and open windows at a glance.")
+    section_heading("Tomorrow by technician", "Compare booked visits and open windows at a glance.", "calendar-clock")
     names = sorted(set(TECHNICIANS) | {row["technician"] for row in schedule})
     cards = "".join(
         technician_card(name, {row["slot"]: row for row in schedule if row["technician"] == name})
         for name in names
     )
     st.html(f'<div class="dispatch-schedule">{cards}</div>')
-    section_heading("Waiting list", "Eligible customers are offered a freed slot in order.")
+    section_heading("Waiting list", "Eligible customers are offered a freed slot in order.", "list-ordered")
     entries = "".join(f"""
         <li class="dispatch-log-entry">
           <div><strong>{escape(row["name"])}</strong>
-          <span>{escape(row["appliance"])} · {escape(window_label(row["preferred_slot"]))}</span></div>
+          <span class="dispatch-appliance">{appliance_icon(row["appliance"])}{escape(row["appliance"])} · {escape(window_label(row["preferred_slot"]))}</span></div>
           {pill("assigned" if row["promoted_visit_id"] else "waiting")}
         </li>""" for row in waitlist)
     st.html(f'<ol class="dispatch-waitlist">{entries}</ol>')
@@ -288,7 +307,7 @@ def log_entry(doc, names, urgent=False):
 
 
 def human_queue(handoffs, names, service_date, audit_ready):
-    section_heading("Human review", "Urgent cases appear first. Open a case to see the handoff and conversation.")
+    section_heading("Human review", "Urgent cases appear first. Open a case to see the handoff and conversation.", "shield-alert")
     if not handoffs and audit_ready:
         st.info("No cases need human review yet.")
     for doc in sorted(handoffs, key=lambda doc: not bool((doc.get("details") or {}).get("urgent"))):
@@ -298,7 +317,7 @@ def human_queue(handoffs, names, service_date, audit_ready):
 
 
 def call_log(records, names, audit_ready):
-    section_heading("Call log", "Find a previous call and inspect its saved decision.")
+    section_heading("Call log", "Find a previous call and inspect its saved decision.", "clipboard-list")
     if not records:
         if audit_ready:
             st.info("Completed call attempts will appear here.")
@@ -314,6 +333,7 @@ def call_log(records, names, audit_ready):
 def main():
     load_dotenv(ROOT / ".env")
     st.set_page_config(page_title="Repair Dispatch", page_icon=":material/home_repair_service:", layout="wide")
+    st.html(asset_styles())
     st.html(ROOT / "dispatch" / "ui.css")
     service_date = tomorrow()
     try:
