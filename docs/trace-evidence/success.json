@@ -1,0 +1,35 @@
+{
+  "capture": "local mock workflow run",
+  "runs": [
+    {
+      "id": "903c3abc-520b-4294-9d01-54e2d28a9922",
+      "parent_run_id": null,
+      "name": "repair_dispatch_call",
+      "run_type": "chain",
+      "start_time": "2026-12-30 14:34:00.018761+00:00",
+      "end_time": "2026-12-30 14:34:00.098928+00:00",
+      "status": "success",
+      "outputs": {
+        "outcome": "confirmed",
+        "source": "Offline parser",
+        "details": {
+          "problem": "डिशवॉशर चल नहीं रहा",
+          "landmark": "स्कूल के सामने",
+          "preferred_slot": "09-11",
+          "availability": "available",
+          "urgent": false,
+          "do_not_call": false
+        }
+      }
+    },
+    {
+      "id": "01a2c75f-47fa-7464-be2c-416054f01fbb",
+      "parent_run_id": null,
+      "name": "offline_details",
+      "run_type": "chain",
+      "start_time": "2026-12-30 14:34:00.058125+00:00",
+      "end_time": "2026-12-30 14:34:00.059868+00:00",
+      "status": "success"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "capture": "local mock workflow run",
+  "runs": [
+    {
+      "id": "27d4f6e2-73d2-410d-8dff-14407160cd6b",
+      "parent_run_id": null,
+      "name": "repair_dispatch_call",
+      "run_type": "chain",
+      "start_time": "2026-12-30 14:34:00.138154+00:00",
+      "end_time": "2026-12-30 14:34:00.193649+00:00",
+      "status": "error",
+      "error": "TimeoutError: Simulated extraction timeout for the failed LangSmith trace"
+    },
+    {
+      "id": "01a2c75f-485a-749f-9328-938bf3b5ac40",
+      "parent_run_id": null,
+      "name": "fail_extraction",
+      "run_type": "chain",
+      "start_time": "2026-12-30 14:34:00.154318+00:00",
+      "end_time": "2026-12-30 14:34:00.177654+00:00",
+      "status": "error",
+      "error": "TimeoutError: Simulated extraction timeout for the failed LangSmith trace"
+    }
+  ]
+}

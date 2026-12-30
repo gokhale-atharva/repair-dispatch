@@ -27,7 +27,7 @@ The offline parser recognizes the bundled bilingual examples and common phrases.
 
 The interface uses graphite and steel surfaces with safety amber for actions. The Barlow Condensed and IBM Plex Sans fonts and Lucide icons are bundled for offline use. Their license notices are in [the asset directory](dispatch/assets).
 
-See the [agent flow](docs/flow.md), [integration design](docs/integration.md), and [training samples](data/training.jsonl). LangGraph routes typed state through three agents and a human handoff. LangChain handles model prompting and validates structured extraction against the `Details` schema. The FAQ retriever ranks matching phrases in a small set of authored documents and returns the source ID. General repair quotes go to dispatch.
+See the [agent flow](docs/flow.md), [one-page integration design](docs/integration-one-page.pdf), and [training samples](data/training.jsonl). LangGraph routes typed state through three agents and a human handoff. LangChain handles model prompting and validates structured extraction against the `Details` schema. The FAQ retriever ranks matching phrases in a small set of authored documents and returns the source ID. General repair quotes go to dispatch.
 
 PostgreSQL stores customers, technicians, visits, the waiting list, call outcomes and the final schedule. These records use joins and transactional updates. A composite primary key on technician, date and slot prevents double booking, and the unique visit ID prevents duplicate assignments. Cancels, moves, and any replacement booking commit together. Calls use a unique run ID to make retries safe.
 
@@ -50,3 +50,17 @@ python -m pytest -q
 For LangSmith, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in the ignored `.env` file or your environment. Run `python trace_demo.py` for one successful mock call and a deliberately timed-out extraction. Use `python trace_demo.py --share` to generate the two public trace links. Add `--live-model` to use the configured Gemini account in the successful run. The script uses an isolated mock dataset.
 
 For a three-minute recording, show the Hindi confirmation and its JSON first. Then cancel a visit and show the replacement in the technician schedule. End with the unknown-price handoff, its saved MongoDB document, the schedule SQL, and the eight-case results. The [test results](docs/test-results.md) provide the expected and observed outcomes.
+
+## Assignment checklist
+
+| Deliverable | Evidence |
+|---|---|
+| Mock scenario, three agents, and reproducible setup | [Fixture](dispatch/domain.py), [workflow](dispatch/workflow.py), and the setup above |
+| Agent flow and FAQ retrieval | [Flow diagram](docs/flow.md) and [retriever](dispatch/intelligence.py) |
+| PostgreSQL schema and tomorrow's schedule query | [Schema](schema.sql) and [query](dispatch/store.py#L17) |
+| MongoDB call document and human handoff query | [Saved document](docs/trace-evidence/mongodb-handoff.json) and [query](dispatch/store.py#L27), also visible in Human review |
+| Eight edge cases and collision protection | [Test results](docs/test-results.md) and [automated tests](tests/test_dispatch.py) |
+| Ten Hindi and English examples | [JSONL](data/training.jsonl) |
+| One-page no-code integration design | [PDF](docs/integration-one-page.pdf) and [diagram source](docs/integration.md) |
+| Successful and failed LangSmith traces | [Local run evidence](docs/trace-evidence); run `python trace_demo.py --share` with an authenticated workspace for the two hosted links |
+| Three-minute demo video | Included separately in the submission package |
